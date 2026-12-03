@@ -46,6 +46,10 @@ REGISTRATION_SEND_MAIL = False
 # Whether allow user to delete its account. Default is `True`.
 ENABLE_DELETE_ACCOUNT = True
 
+# Allow users to invite guests by email. Invited users get the role `guest`.
+# Additionally, the user's role must have `can_invite_guest: True`. Default is `False`.
+ENABLE_GUEST_INVITATION = False
+
 # Enforce all users to use 2-factor-authentication. Default is 'False'.
 # Changing 'True' to 'False' will deactivate 2FA for all users (they could still activate it
 # in their personal settings).
