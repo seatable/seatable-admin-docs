@@ -7,15 +7,19 @@ description: Define user and admin roles with custom permissions and quotas in S
 <!-- md:version 1.0 -->
 <!-- md:flag enterprise -->
 
-In SeaTable Enterprise Edition, user and administrator roles determine a user's/an administrator's permissions and quotas. (For org users, some permissions and quotas are also determined by the role assigned to the organization.)
+In SeaTable Enterprise Edition, **user roles** determine a user's permissions and quotas, and **administrator roles** determine what an administrator can do in the system administration. The two are independent: a system administrator has both a user role and an administrator role, and the user role still governs what they can do in bases and groups.
 
 All changes relating to the SeaTable's roles are done in the configuration file `dtable_web_settings.py`.
 
-NOTE: Admin privileges are not part of the user role.
-
 ## User Roles
 
-A user role is comprised of up to 10 permissions and up to 7 quotas. If a permissions or a quota is not specifically set in a role, the permission is assumed to be given (default value = True) and no quota is applied (default value = no value or empty string).
+A user role is comprised of permissions and quotas.
+
+!!! warning "Values not set in a role are taken from the built-in role `default`"
+
+    If a permission or quota is not set in a role, SeaTable does **not** assume `True` or "no limit". It takes the value from the built-in definition of the role `default` (see [Standard User Roles](#standard-user-roles)). Most permissions are `True` there, but not all of them, e.g. `can_invite_guest` is `False`.
+
+    Changes you make to the role `default` in `dtable_web_settings.py` are **not** passed on to other roles. Every other role keeps inheriting the built-in values. If a change shall apply to several roles, set it in each of them.
 
 ### User Permissions
 
@@ -33,8 +37,6 @@ The following permissions are supported in user roles:
 | can_use_external_app           | 2.2              | Create and manage apps                                  | If set to False, the user cannot create apps or access apps in edit mode. (The app-icon is hidden in the base.)                                                                                                                                                                                                                                                         |
 | can_use_automation_rules       | 2.2              | Create and manage automation rules                      | If set to False, the user cannot create or modify automation rules. (The menu item "Automation rules" is hidden in the base.)  Does not apply to org users and group bases.                                                                                                                                                                                             |
 | can_archive_rows               | 2.3              | Manage big data and move rows into the big data storage | If set to False, the user cannot enable/disable big data management in a base, nor can the user move rows into the big data storage; if set to False, but big data is enabled in a base, the user can create and access big data views as well as unarchive rows.                                                                                                       |
-
-The default value for all permissions is True. This means that if a permission is not specifically set, the role grants the permission.
 
 ### User Quotas
 
@@ -118,7 +120,7 @@ If you want to modify the permissions and quotas of either or both standard role
 
 <!-- md:flag enterprise -->
 
-You can add additional user roles by extending the codeblock in `dtable_web_settings.py`. A custom user role inherits all permissions and quotas of the role `default`; you only need to list the values that shall differ.
+You can add additional user roles by extending the codeblock in `dtable_web_settings.py`. A custom user role inherits all permissions and quotas of the built-in role `default` as shown above; you only need to list the values that shall differ.
 
 To add a role `employee`, for example, add the following lines (beginning at `'employee'` and ending at `},` ) to the existing role definition.
 
@@ -134,13 +136,76 @@ ENABLED_ROLE_PERMISSIONS = {
 
 Restart SeaTable for the new role to become available in SeaTable.
 
+## Roles in Multi-Tenancy Setups
+
+<!-- md:flag enterprise -->
+
+If [teams/organizations](user-hierarchy/teams-organizations.md) are enabled, the system admin can assign a role not only to a user but also to a team. Both are roles from `ENABLED_ROLE_PERMISSIONS`; there is no separate configuration for team roles. Only the system admin can assign roles. Team admins cannot change the role of their team or of its members.
+
+### Which Role Applies to a Team Member
+
+For a team member, SeaTable uses exactly one role, chosen in this order of priority:
+
+1. **The user's role**, if the user has a role other than `default`.
+2. **The team's role**, if the user has no role or the role `default`.
+3. **The role [`org_default`](#the-role-org_default)**, if neither the user nor the team has a role assigned.
+
+The roles are **not** combined permission by permission: the role that applies replaces the others completely.
+
+Example: The team has the role `business` with `'can_add_dtable': True`. A member of this team has the custom role `restricted` with `'can_add_dtable': False`. This member cannot create bases, because only the role `restricted` applies to the member.
+
+!!! warning "For team members, `default` means 'use the team's role'"
+
+    A team member with the role `default` never receives the permissions of the role `default`. The team's role applies instead. If a single team member needs the permissions of `default` while the rest of the team uses a different role, create a custom role with the desired values and assign it to this member.
+
+### Permissions Determined by the Team's Role Only
+
+Some permissions are not checked for the user who works in a base, but for the owner of the base. If a base belongs to a team, which applies to all group bases and personal bases of team members, only the team's role counts. The role of the user is ignored for these permissions:
+
+- `can_run_python_script`
+- `can_use_automation_rules`
+- `can_use_advanced_permissions`
+- `can_use_external_app`
+- `can_use_advanced_customization`
+- `can_archive_rows`
+
+Consequently, you cannot use a user role to take away these permissions from a single team member, or to grant them.
+
+### Team Quotas
+
+Row limit, asset quota and big data row limit of a team are taken from the [quotas the system admin sets for the team](user-hierarchy/teams-organizations.md#organization-quotas). If no value is set there, SeaTable uses `row_limit`, `role_asset_quota` and `big_data_row_limit` of the team's role.
+
+### The Role `org_default`
+
+A team without an explicitly assigned role uses the built-in role `org_default`. It is defined as follows; all values not listed here are taken from the built-in role `default`:
+
+```python
+ENABLED_ROLE_PERMISSIONS = {
+    'org_default': {
+        'big_data_row_limit': -1,
+        'big_data_storage_quota': '',
+        'can_add_dtable': True,
+        'can_add_group': True,
+        'can_use_advanced_customization': False,
+        'can_use_saml': False,
+        'monthly_api_call_limit_per_user': -1,
+        'role_asset_quota': '',
+        'row_limit': -1,
+        'share_limit': 100,
+        'snapshot_days': 30
+    },
+}
+```
+
+`can_use_saml` only applies to team roles. It allows a team to configure its own [SAML identity provider](authentication/saml-team.md).
+
 ## Administrator Roles
 
 Similar to a user role, an administrator role is comprised of several permissions, but no quotas.
 
 !!! warning "Administrator permissions default to False"
 
-    User roles and administrator roles behave in opposite ways when a permission is not set: a user role grants everything that is not explicitly listed, an administrator role grants **nothing** that is not explicitly listed. Internally, every administrator role is merged onto a hidden role `dummy_admin` in which all permissions are set to `False`. Consequently, you must list every single permission that an administrator role shall have.
+    User roles and administrator roles behave in opposite ways when a permission is not set: a user role takes every value that is not explicitly listed from the built-in role `default`, which grants almost everything; an administrator role grants **nothing** that is not explicitly listed. Internally, every administrator role is merged onto a hidden role `dummy_admin` in which all permissions are set to `False`. Consequently, you must list every single permission that an administrator role shall have.
 
 ### Administrator Permissions
 
