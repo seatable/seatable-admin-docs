@@ -26,16 +26,35 @@ The configuration depends on your SeaTable version::
          "base_max_rows_limit": 150000
       }
       ```
-=== "SeaTable v6.2+"
-    Two environment variables must be configured.
+
+    `base_writable_limit` limits the number of rows that can be written into a base. If a base contains more rows than `base_max_rows_limit`, the server refuses to load it into memory. `base_max_rows_limit` must be greater than `base_writable_limit`.
+=== "SeaTable v6.2"
+    Two environment variables must be configured on the `seatable-server` container.
     Please read our [guide](./customizations.md) that explains how to configure these additional environment variables before proceeding.
 
-    ```ini
-    BASE_WRITABLE_LIMIT=100000
-    BASE_MAX_ROWS_LIMIT=150000
+    ```yaml
+    services:
+      seatable-server:
+        environment:
+          - BASE_WRITABLE_LIMIT=100000
+          - BASE_MAX_ROWS_LIMIT=150000
     ```
 
-Among them, `base_writable_limit` is used to limit the rows written into the base. `base_max_rows_limit` is used to control when the rows in the base is greater than the number, the server refuses to load the base into memory. `base_max_rows_limit` needs to be greater than `base_writable_limit`.
+    `BASE_WRITABLE_LIMIT` limits the number of rows that can be written into a base. If a base contains more rows than `BASE_MAX_ROWS_LIMIT`, the server refuses to load it into memory. `BASE_MAX_ROWS_LIMIT` must be greater than `BASE_WRITABLE_LIMIT`.
+=== "SeaTable v7.0+"
+    Starting with v7.0, `dtable-server` runs in its own container.
+    The two environment variables must therefore be set on the `dtable-server` service.
+    Please read our [guide](./customizations.md) that explains how to configure these additional environment variables before proceeding.
+
+    ```yaml
+    services:
+      dtable-server:
+        environment:
+          - BASE_WRITABLE_LIMIT=100000
+          - BASE_MAX_ROWS_LIMIT=150000
+    ```
+
+    `BASE_WRITABLE_LIMIT` limits the number of rows that can be written into a base. If a base contains more rows than `BASE_MAX_ROWS_LIMIT`, the server refuses to load it into memory. `BASE_MAX_ROWS_LIMIT` must be greater than `BASE_WRITABLE_LIMIT`.
 
 ## dtable-web
 
