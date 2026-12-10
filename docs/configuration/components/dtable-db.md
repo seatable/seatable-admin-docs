@@ -30,6 +30,12 @@ Please read our guide that explains how you can [customize the configuration](..
 | `DTABLE_DB_ROW_UPDATE_LIMIT`        | Sets the rate or row updates, deletes, and inserts per second and per base.                                                        | 5000    |
 | `DTABLE_DB_GLOBAL_ROW_UPDATE_LIMIT` | Sets the global rate of row updates, deletes, and inserts per minute, affecting SQL and API operations.                            | 30000   |
 | `DTABLE_DB_QUERY_PER_MINUTE_LIMIT`  | Sets the total max. of API calls per minute for the entire system. The default is suitable for most cases.                         | 50000   |
+| `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT`  | Whether each base has an execution-time budget for single-base read queries. A new query is rejected when that budget is used.       | false   |
+| `DTABLE_DB_QUERY_RATE_LIMIT_PERCENT` | Fraction of each base's query-time budget. The budget per fixed 5-minute window is `5 minutes × 2 × GOMAXPROCS × this value`. Must be greater than 0 and at most 1, and is used only when `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT` is true. | 0.25    |
+| `DTABLE_DB_ENABLE_QUERY_TIMEOUT`     | Whether an execution timeout is enabled for single-base read queries.                                                                 | false   |
+| `DTABLE_DB_QUERY_TIMEOUT`            | Execution timeout for one read query. A plain number means seconds. Used only when `DTABLE_DB_ENABLE_QUERY_TIMEOUT` is true.          | 30s     |
+
+Single-base read queries are SQL `SELECT` and `EXPLAIN`, list rows, and get row. SQL writes, multi-base queries, and link queries are not included. `DTABLE_DB_QUERY_PER_MINUTE_LIMIT` remains a separate limit on the number of API calls.
 
 ### Storage
 
@@ -44,7 +50,7 @@ These settings define where the database files for bases with activated big data
 
 | Environment Variable         | Description                        | Default               |
 | ---------------------------- | ---------------------------------- | --------------------- |
-| `INNER_DTABLE_SERVER_URL`    | URL of the dtable-server instance. | http://127.0.0.1:5000 |
+| `INNER_DTABLE_SERVER_URL`    | URL of the dtable-server instance. | <http://127.0.0.1:5000> |
 | `DTABLE_DB_TOTAL_CACHE_SIZE` | The base cache size in MB.         | 2000                  |
 
 ### SQL
@@ -166,7 +172,7 @@ This sections contains options for caching bases from dtable-server.
 
 | Parameter                 | Description                                                                                | Default               |
 | ------------------------- | ------------------------------------------------------------------------------------------ | --------------------- |
-| `inner_dtable_server_url` | local address for dtable-server. You must specify this option.                             | http://127.0.0.1:5000 |
+| `inner_dtable_server_url` | local address for dtable-server. You must specify this option.                             | <http://127.0.0.1:5000> |
 | `total_cache_size`        | The base cache size in MB. Default was increased from 500 (MB) to 2000 (MB) in version 4.4 | 2000                  |
 
 ### `[SQL]`
@@ -188,7 +194,7 @@ Section `[backup]` contains options to configure backup functions for big data b
 
 | Parameter                   | Description                                                                                                                                              | Default               |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| `dtable_storage_server_url` | The URL of dtable storage server. Required to enable automatic backup.                                                                                   | http://127.0.0.1:6666 |
+| `dtable_storage_server_url` | The URL of dtable storage server. Required to enable automatic backup.                                                                                   | <http://127.0.0.1:6666> |
 | `backup_at`                 | The execution time of backup. Format is like `12:30`. It is mutual exclusion with `backup_interval`.                                                     | 02:00                 |
 | `keep_backup_num`           | The number of backups that will be kept, oldest backups will be removed.                                                                                 | 3                     |
 | `keep_days`                 | Specifies the retention period for backups in days. Older backups are deleted. Overrides `keep_backup_num` if set; otherwise, `keep_backup_num` is used. |                       |
