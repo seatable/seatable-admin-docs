@@ -22,10 +22,10 @@ Please read our guide that explains how you can [customize the configuration](..
 
 ### General
 
-| Environment Variable  | Description                                   | Default |
-| --------------------- | --------------------------------------------- | ------- |
-| `STORAGE_SERVER_HOST` | The address dtable-storage-server listens on. | 0.0.0.0 |
-| `STORAGE_SERVER_PORT` | The port dtable-storage-server listens on.    | 6666    |
+| Environment Variable  | Description                                                                                       | Default   |
+| --------------------- | ------------------------------------------------------------------------------------------------- | --------- |
+| `STORAGE_SERVER_HOST` | The address dtable-storage-server listens on. The default changed from `0.0.0.0` in 7.1.0.        | 127.0.0.1 |
+| `STORAGE_SERVER_PORT` | The port dtable-storage-server listens on.                                                        | 6666      |
 
 ### Storage Backend
 
