@@ -34,11 +34,11 @@ Please read our guide that explains how you can [customize the configuration](..
 
 ### Service URLs
 
-| Environment Variable              | Description            | Default                |
-| --------------------------------- | ---------------------- | ---------------------- |
-| `INNER_DTABLE_WEB_SERVICE_URL`    | dtable-web service URL | http://127.0.0.1:8000/ |
-| `INNER_DTABLE_DB_URL`             | dtable-db service URL  | http://127.0.0.1:7777/ |
-| `INNER_DTABLE_STORAGE_SERVER_URL` | dtable-db service URL  | http://127.0.0.1:6666/ |
+| Environment Variable              | Description                       | Default                |
+| --------------------------------- | --------------------------------- | ---------------------- |
+| `INNER_DTABLE_WEB_SERVICE_URL`    | dtable-web service URL            | http://127.0.0.1:8000/ |
+| `INNER_DTABLE_DB_URL`             | dtable-db service URL             | http://127.0.0.1:7777/ |
+| `INNER_DTABLE_STORAGE_SERVER_URL` | dtable-storage-server service URL | http://127.0.0.1:6666/ |
 
 ### Row Limits
 
