@@ -4,6 +4,18 @@ description: Version-specific upgrade notices and required configuration changes
 
 # Extra upgrade notice
 
+## 7.1
+
+??? info "dtable-storage-server listens on 127.0.0.1 by default"
+
+    Starting with v7.1, the default value of `STORAGE_SERVER_HOST` has been changed from `0.0.0.0` to `127.0.0.1`.
+    As a consequence, `dtable-storage-server` is only reachable from within its own container.
+
+    This does not affect the default setup, since all components connect to `dtable-storage-server` via `127.0.0.1`.
+    If you have a custom setup in which `dtable-storage-server` must be reachable from other containers or nodes, set `STORAGE_SERVER_HOST=0.0.0.0` explicitly.
+
+    See the [configuration of dtable-storage-server](../configuration/components/dtable-storage-server.md#general) for more information.
+
 ## 7.0
 
 The upgrade to v7.0 should be straightforward: Update the `.yml` files as usual, add the two new `.yml` files to the `COMPOSE_FILE` variable and apply the changes as described in the [upgrade manual](./upgrade-manual.md).
