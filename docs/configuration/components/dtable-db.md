@@ -30,9 +30,9 @@ Please read our guide that explains how you can [customize the configuration](..
 | `DTABLE_DB_ROW_UPDATE_LIMIT`        | Sets the rate or row updates, deletes, and inserts per second and per base.                                                        | 5000    |
 | `DTABLE_DB_GLOBAL_ROW_UPDATE_LIMIT` | Sets the global rate of row updates, deletes, and inserts per minute, affecting SQL and API operations.                            | 30000   |
 | `DTABLE_DB_QUERY_PER_MINUTE_LIMIT`  | Sets the total max. of API calls per minute for the entire system. The default is suitable for most cases.                         | 50000   |
-| `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT`  | Whether each base has an execution-time budget for single-base read queries. A new query is rejected when that budget is used.       | false   |
-| `DTABLE_DB_QUERY_RATE_LIMIT_PERCENT` | Fraction of each base's query-time budget. The budget per fixed 5-minute window is `5 minutes × 2 × GOMAXPROCS × this value`. Must be greater than 0 and at most 1, and is used only when `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT` is true. | 0.25    |
-| `DTABLE_DB_ENABLE_QUERY_TIMEOUT`     | Whether an execution timeout is enabled for single-base read queries.                                                                 | false   |
+| `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT`  | Whether each base has an execution-time budget for single-base read queries (including SQL select, list rows and get row APIs). A new query is rejected when that budget is used. Added in 7.1.0.      | false   |
+| `DTABLE_DB_QUERY_RATE_LIMIT_PERCENT` | Fraction of each base's query-time budget. The budget per fixed 5-minute window is `5 minutes × 2 × {CPU cores} × {this value}`. Must be greater than 0 and at most 1, and is used only when `DTABLE_DB_ENABLE_QUERY_RATE_LIMIT` is true. | 0.25    |
+| `DTABLE_DB_ENABLE_QUERY_TIMEOUT`     | Whether an execution timeout is enabled for single-base read queries. Added in 7.1.0.                                                                | false   |
 | `DTABLE_DB_QUERY_TIMEOUT`            | Execution timeout for one read query. A plain number means seconds. Used only when `DTABLE_DB_ENABLE_QUERY_TIMEOUT` is true.          | 30s     |
 
 Single-base read queries are SQL `SELECT` and `EXPLAIN`, list rows, and get row. SQL writes, multi-base queries, and link queries are not included. `DTABLE_DB_QUERY_PER_MINUTE_LIMIT` remains a separate limit on the number of API calls.
