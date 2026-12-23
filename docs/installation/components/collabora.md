@@ -132,3 +132,25 @@ Now update the `dtable_web_settings.py` on your SeaTable Server.
 
 You'll also have to configure the `COLLABORA_HOSTNAME` variable inside your `.env` file.
 This will cause the `Content-Security-Policy` header returned by Caddy to contain the correct values for the Collabora hostname.
+
+### Changing the Collabora domain or port
+
+SeaTable caches the response of `COLLABORA_DISCOVERY_URL` in Redis for 7 days, independent of the configured URL. After changing the domain or port of your Collabora server, SeaTable therefore keeps using the old URLs.
+
+!!! info "This behavior will be improved in a future version of SeaTable."
+
+After updating `COLLABORA_DISCOVERY_URL`, clear the cached entries in Redis:
+
+!!! warning "Collabora access tokens are deleted as well"
+
+    These commands also delete all Collabora access tokens stored inside Redis.
+
+```bash
+docker exec -it redis bash
+
+# Check for matching keys
+redis-cli -a $REDIS_PASSWORD --scan --pattern ':1:wopi*'
+
+# Delete all matching keys
+redis-cli -a $REDIS_PASSWORD --scan --pattern ':1:wopi*' | xargs -r redis-cli -a $REDIS_PASSWORD del
+```
